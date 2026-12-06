@@ -59,12 +59,13 @@ public class MockDataProvider : JsonResultDataTableDataProvider
             .Columns
             .Select((item, index) => new { item.Name, Index = index });
 
-        return new(_dataSet.Select(row => JsonSerializer.SerializeToNode(
-            columns.ToDictionary(column => column.Name, column => row[column.Index]),
-            _options)));
+        return new(_dataSet
+            .Select(row => JsonSerializer.SerializeToNode(columns.ToDictionary(column => column.Name, column => row[column.Index]), _options))
+            .Where(node => node != null)
+            .Cast<object>());
     }
 
-    protected override DataTableColumnsDefinition GetColumnsDefinitionInner(string queryId) => Definition;
+    protected override DataTableColumnsDefinition GetColumnsDefinitionInner(string? queryId) => Definition;
 
     private static LiquidTemplateManager CreateLiquidTemplateManager(IMemoryCache memoryCache, IServiceProvider serviceProvider)
     {

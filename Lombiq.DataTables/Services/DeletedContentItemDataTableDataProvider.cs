@@ -43,7 +43,7 @@ public class DeletedContentItemDataTableDataProvider : JsonResultDataTableDataPr
     protected override async Task<JsonResultDataTableDataProviderResult> GetResultsAsync(DataTableDataRequest request) =>
         new(await GetDeletedContentItemIndicesAsync(_session, request.QueryId));
 
-    protected override DataTableColumnsDefinition GetColumnsDefinitionInner(string queryId) =>
+    protected override DataTableColumnsDefinition GetColumnsDefinitionInner(string? queryId) =>
         this.DefineColumns(
             nameof(ContentItemIndex.Id),
             SortingDirection.Descending,

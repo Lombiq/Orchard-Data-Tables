@@ -35,8 +35,8 @@ public class SampleIndexBasedDataTableDataProvider : IndexBasedDataTableDataProv
     // you don't have to worry about type safety as long as the names match.
     protected override async ValueTask<IEnumerable<object>> TransformAsync(IEnumerable<EmployeeDataTableIndex> rows)
     {
-        // This protected method looks at the current user to see if they have delete permission for that content type.
-        // It is used in the Actions dropdown menu.
+        // This protected method looks at the current user to see if they have the "delete" permission for that content
+        // type. It is used in the Actions dropdown menu.
         var canDelete = await CanDeleteAsync(Employee);
 
         var results = new List<object>();
@@ -87,7 +87,7 @@ public class SampleIndexBasedDataTableDataProvider : IndexBasedDataTableDataProv
 
     // This is the same as in SampleJsonResultDataTableDataProvider. See more comments there Normally you'd never do two
     // different types of providers for the exact same table so we don't care about DRY here.
-    protected override DataTableColumnsDefinition GetColumnsDefinitionInner(string queryId) =>
+    protected override DataTableColumnsDefinition GetColumnsDefinitionInner(string? queryId) =>
         this.DefineColumns(
             nameof(SampleJsonResultDataTableDataProvider.EmployeeJsonResult.Name),
             SortingDirection.Ascending,

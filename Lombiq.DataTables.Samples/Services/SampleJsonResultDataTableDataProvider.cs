@@ -132,7 +132,7 @@ public class SampleJsonResultDataTableDataProvider : JsonResultDataTableDataProv
     // also a good way to inject Liquid expressions into the value, which are evaluated on the server side before the
     // page is returned. A typical use case for that is the content item actions dropdown, we have a prebuilt method for
     // that.
-    protected override DataTableColumnsDefinition GetColumnsDefinitionInner(string queryId) =>
+    protected override DataTableColumnsDefinition GetColumnsDefinitionInner(string? queryId) =>
         this.DefineColumns(
             nameof(EmployeeJsonResult.Name),
             SortingDirection.Ascending,
