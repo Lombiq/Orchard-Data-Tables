@@ -2,6 +2,7 @@ using Dapper;
 using Lombiq.DataTables.Constants;
 using Lombiq.DataTables.Models;
 using Microsoft.AspNetCore.Authorization;
+using Nito.Disposables.Internals;
 using OrchardCore.ContentManagement;
 using System;
 using System.Collections.Generic;
@@ -21,7 +22,7 @@ public abstract class IndexBasedDataTableDataProvider<TIndex> : DataTableDataPro
     private readonly IContentManager _contentManager;
     protected readonly IAuthorizationService _authorizationService;
     protected readonly ISession _session;
-    private readonly Dictionary<string, string> _columnMapping = [];
+    private readonly Dictionary<string, string?> _columnMapping = [];
 
     protected IndexBasedDataTableDataProvider(IDataTableDataProviderServices services)
         : base(services)
@@ -39,8 +40,18 @@ public abstract class IndexBasedDataTableDataProvider<TIndex> : DataTableDataPro
 
         var columnsDefinition = await GetColumnsDefinitionAsync(request.QueryId);
 
-        if (request.HasSearch) await GlobalSearchAsync(query, request.Search, columnsDefinition);
-        foreach (var filter in request.ColumnFilters) await ColumnSearchAsync(query, filter, columnsDefinition);
+        if (request.HasSearch && !string.IsNullOrEmpty(request.Search?.Value))
+        {
+            await GlobalSearchAsync(query, request.Search, columnsDefinition);
+        }
+
+        if (request.ColumnFilters != null)
+        {
+            foreach (var filter in request.ColumnFilters)
+            {
+                await ColumnSearchAsync(query, filter, columnsDefinition);
+            }
+        }
 
         query.Selector("COUNT(*) as Count");
         var countSql = query.ToSqlString();
@@ -57,18 +68,18 @@ public abstract class IndexBasedDataTableDataProvider<TIndex> : DataTableDataPro
         var sql = query.ToSqlString();
 
         var transaction = await _session.BeginTransactionAsync(_hca.HttpContext?.RequestAborted ?? default);
-        var queryResults = await transaction.Connection.QueryAsync<TIndex>(sql, query.Parameters, transaction);
+        var queryResults = await transaction.Connection!.QueryAsync<TIndex>(sql, query.Parameters, transaction);
 
         var rowList = SubstituteByColumn(
-                (await TransformAsync(queryResults)).Select(item => JObject.FromObject(item)),
+                (await TransformAsync(queryResults)).Select(item => JObject.FromObject(item)).WhereNotNull(),
                 columnsDefinition.Columns.ToList())
             .Select((item, index) => new DataTableRow(index, JObject.FromObject(item)))
             .ToList();
 
         var liquidColumns = columnsDefinition
             .Columns
-            .Where(column => column.IsLiquid)
-            .Select(column => column.Name)
+            .Where(column => column.IsLiquid && !string.IsNullOrEmpty(column.Name))
+            .Select(column => column.Name!)
             .ToList();
         if (liquidColumns.Count > 0) await RenderLiquidAsync(rowList, liquidColumns);
 
@@ -76,8 +87,8 @@ public abstract class IndexBasedDataTableDataProvider<TIndex> : DataTableDataPro
         return new DataTableDataResponse
         {
             Data = rowList,
-            RecordsFiltered = request.HasSearch || request.ColumnFilters.Any()
-                ? await transaction.Connection.QueryFirstAsync<int>(countSql, query.Parameters, transaction)
+            RecordsFiltered = request.HasSearch || request.ColumnFilters?.Any() == true
+                ? await transaction.Connection!.QueryFirstAsync<int>(countSql, query.Parameters, transaction)
                 : total,
             RecordsTotal = total,
         };
@@ -156,12 +167,9 @@ public abstract class IndexBasedDataTableDataProvider<TIndex> : DataTableDataPro
         }
     }
 
-    protected ExportLink CreateLink(string id, string text, string? tab = null) =>
-        id == null
-            ? null
-            : new ExportLink(
-                DataTableContentItemExtensions.CreateEditLink(id, _linkGenerator, _hca.HttpContext, tab),
-                text);
+    protected ExportLink? CreateLink(string? id, string text, string? tab = null) =>
+        id == null || DataTableContentItemExtensions.CreateEditLink(id, _linkGenerator, _hca.HttpContext, tab) is not { } url
+            ? null : new ExportLink(url, text);
 
     protected void AddColumnMapping(string tableResultColumnName, string indexColumnName) =>
         _columnMapping[tableResultColumnName] = indexColumnName;
@@ -169,11 +177,14 @@ public abstract class IndexBasedDataTableDataProvider<TIndex> : DataTableDataPro
     protected string GetIndexColumnName(string tableResultColumnName) =>
         _columnMapping.GetMaybe(tableResultColumnName) ?? tableResultColumnName;
 
-    protected string GetIndexColumnName(DataTableColumnDefinition definition) =>
-        _columnMapping.GetMaybe(definition.Name) ?? definition.Name;
+    protected string GetIndexColumnName(DataTableColumnDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition.Name);
+        return _columnMapping.GetMaybe(definition.Name) ?? definition.Name;
+    }
 
     protected async Task<bool> CanDeleteAsync(string contentType) =>
-        _hca?.HttpContext.User is { } user &&
+        _hca.HttpContext?.User is { } user &&
         await _authorizationService.AuthorizeAsync(user, DeleteContent, await _contentManager.NewAsync(contentType));
 
     private static void OrderByColumn(ISqlBuilder sqlBuilder, DataTableOrder order, bool wasOrderedOnce)

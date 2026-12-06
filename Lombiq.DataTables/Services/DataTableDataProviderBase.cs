@@ -56,7 +56,7 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
         var source = "'$0'";
         var call = "actions";
 
-        if (_hca?.HttpContext != null)
+        if (_hca.HttpContext != null)
         {
             var returnUrl = _linkGenerator.GetPathByAction(
                 _hca.HttpContext,
@@ -115,9 +115,9 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
         where T : class =>
         query.PaginateAsync(request.Start / request.Length, request.Length);
 
-    private sealed record DataTableCell(string Name, (string From, string To)? Regex, JsonNode Token)
+    private sealed record DataTableCell(string Name, (string From, string To)? Regex, JsonNode? Token)
     {
-        public JsonNode ApplyRegexToToken() =>
+        public JsonNode? ApplyRegexToToken() =>
             Regex is var (from, to) && Token?.ToString() is { } value
                 ? value.RegexReplace(from, to, RegexOptions.Singleline)
                 : Token;

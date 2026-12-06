@@ -21,8 +21,10 @@ public class ExportDate
     public static bool IsInstance(JsonObject jsonObject) =>
         jsonObject.HasMatchingTypeProperty<ExportDate>();
 
-    public static string GetText(JsonObject jsonObject) =>
-        ((LocalDate)jsonObject.ToObject<ExportDate>()).ToShortDateString();
+    public static string? GetText(JsonObject jsonObject) =>
+        jsonObject.ToObject<ExportDate>() is { } exportDate
+        ? new LocalDate(exportDate.Year, exportDate.Month, exportDate.Day).ToShortDateString()
+        : null;
 
     public static implicit operator ExportDate(LocalDate localDate) =>
         new()
@@ -46,9 +48,9 @@ public class ExportDate
     public static explicit operator DateTime(ExportDate exportDate) =>
         new LocalDate(exportDate.Year, exportDate.Month, exportDate.Day).ToDateTimeUnspecified();
 
-    public static implicit operator ExportDate(LocalDate? localDateNullable) =>
+    public static implicit operator ExportDate?(LocalDate? localDateNullable) =>
         localDateNullable is { } localDate ? localDate : null;
 
-    public static implicit operator ExportDate(DateTime? dateTimeNullable) =>
+    public static implicit operator ExportDate?(DateTime? dateTimeNullable) =>
         dateTimeNullable is { } dateTime ? dateTime : null;
 }

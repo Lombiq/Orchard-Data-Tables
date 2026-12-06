@@ -11,6 +11,7 @@ using OrchardCore.ContentManagement.Records;
 using OrchardCore.Mvc.Core.Utilities;
 using OrchardCore.Navigation;
 using OrchardCore.Security.Permissions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -40,8 +41,11 @@ public class DeletedContentItemDataTableDataProvider : JsonResultDataTableDataPr
 
     public override IEnumerable<Permission> AllowedPermissions => [DeleteContent];
 
-    protected override async Task<JsonResultDataTableDataProviderResult> GetResultsAsync(DataTableDataRequest request) =>
-        new(await GetDeletedContentItemIndicesAsync(_session, request.QueryId));
+    protected override async Task<JsonResultDataTableDataProviderResult> GetResultsAsync(DataTableDataRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request.QueryId);
+        return new JsonResultDataTableDataProviderResult(await GetDeletedContentItemIndicesAsync(_session, request.QueryId));
+    }
 
     protected override DataTableColumnsDefinition GetColumnsDefinitionInner(string? queryId) =>
         this.DefineColumns(
@@ -96,13 +100,13 @@ public class DeletedContentItemDataTableDataProvider : JsonResultDataTableDataPr
              select deleted)
             .ToArrayAsync();
 
-        var result = await session.LinqQueryAsync(SqlQuery);
+        var result = await session.LinqQueryAsync(SqlQuery!);
 
-        return result
+        return result?
             .GroupBy(index => index.ContentItemId)
             .Select(group => group
                 .OrderBy(index => string.IsNullOrWhiteSpace(index.DisplayText) ? 1 : 0)
                 .ThenByDescending(index => index.PublishedUtc)
-                .First());
+                .First()) ?? [];
     }
 }

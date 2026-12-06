@@ -5,19 +5,19 @@ namespace OrchardCore.ContentManagement;
 
 public static class DataTableContentItemExtensions
 {
-    public static string CreateEditLink(
+    public static string? CreateEditLink(
         this ContentItem contentItem,
         LinkGenerator linkGenerator,
         HttpContext httpContext,
         string? bootstrapTabType = null) =>
         CreateEditLink(contentItem.ContentItemId, linkGenerator, httpContext, bootstrapTabType);
 
-    public static string CreateEditLink(
+    public static string? CreateEditLink(
         string contentItemId,
         LinkGenerator linkGenerator,
-        HttpContext httpContext,
+        HttpContext? httpContext,
         string? bootstrapTabType = null) =>
-        linkGenerator.GetUriByAction(
+        httpContext == null ? null : linkGenerator.GetUriByAction(
             httpContext,
             "Edit",
             "Admin",
@@ -25,8 +25,11 @@ public static class DataTableContentItemExtensions
             {
                 area = "OrchardCore.Contents",
                 contentItemId,
-                bootstraptab = bootstrapTabType == null
-                    ? null
-                    : $"tab-{bootstrapTabType}-{contentItemId}",
+                bootstraptab = GetBootstrapTab(contentItemId, bootstrapTabType),
             });
+
+    private static string? GetBootstrapTab(string contentItemId, string? bootstrapTabType) =>
+        bootstrapTabType == null
+            ? null
+            : $"tab-{bootstrapTabType}-{contentItemId}";
 }

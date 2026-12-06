@@ -28,7 +28,7 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
     {
         var columnsDefinition = GetColumnsDefinitionInner(request.QueryId);
         var columns = columnsDefinition.Columns.ToList();
-        var order = request.Order.FirstOrDefault() ?? new DataTableOrder
+        var order = request.Order?.FirstOrDefault() ?? new DataTableOrder
         {
             Column = columnsDefinition.DefaultSortingColumnName,
             Direction = columnsDefinition.DefaultSortingDirection,
@@ -83,7 +83,7 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
         var columnFilters = request.GetColumnSearches();
         var recordsFilteredResponse = recordsFiltered;
 
-        if (!meta.IsFiltered && (request.HasSearch || columnFilters?.Count > 0))
+        if (!meta.IsFiltered && (request.HasSearch || columnFilters.Count > 0))
         {
             (rows, recordsFilteredResponse) = Search(rows, columns, request.HasSearch, searchValue, columnFilters);
         }
@@ -101,10 +101,10 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
             IEnumerable<DataTableRow> rows,
             IEnumerable<DataTableColumnDefinition> columns,
             bool hasSearch,
-            string searchValue,
+            string? searchValue,
             IReadOnlyCollection<DataTableColumn>? columnFilters)
     {
-        static string PrepareToken(JsonNode node) =>
+        static string? PrepareToken(JsonNode node) =>
             node switch
             {
                 JsonObject link when ExportLink.IsInstance(link) => ExportLink.GetText(link),
@@ -115,13 +115,15 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
 
         var filteredRows = rows;
 
-        columnFilters = columnFilters?.Where(filter => !string.IsNullOrWhiteSpace(filter.Name)).ToList();
+        columnFilters = columnFilters?
+            .Where(filter => !string.IsNullOrWhiteSpace(filter.Name) && !string.IsNullOrEmpty(filter.Search?.Value))
+            .ToList();
         if (columnFilters?.Count > 0)
         {
             filteredRows = filteredRows.Where(row =>
                 columnFilters.All(filter =>
                     row.ValuesDictionary.TryGetValue(filter.Name!, out var token) &&
-                    token?.ToString()?.Contains(filter.Search.Value, StringComparison.InvariantCulture) == true));
+                    token?.ToString()?.Contains(filter.Search!.Value!, StringComparison.InvariantCulture) == true));
         }
 
         if (hasSearch)

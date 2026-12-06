@@ -6,7 +6,7 @@ namespace Lombiq.DataTables.Models;
 
 public class DataTableDataRequest
 {
-    public required string QueryId { get; set; }
+    public string? QueryId { get; set; }
 
     public required string DataProvider { get; set; }
 

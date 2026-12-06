@@ -58,7 +58,7 @@ public class ExportTests
         var service = MockHelper.CreateAutoMockerInstance<ExcelDataTableExportService>(
             mocker => mocker.MockStringLocalizer<ExcelDataTableExportService>());
 
-        Dictionary<int, string> customNumberFormat = null;
+        Dictionary<int, string>? customNumberFormat = null;
         var columnIndex = 0;
         do
         {
@@ -71,10 +71,8 @@ public class ExportTests
         }
         while (columnIndex < columns.Length && columns[columnIndex - 1].Name != "Time");
 
-        Stream stream = null;
-
         // On non-Windows platforms, we need to specify a fallback font manually for ClosedXML to work.
-        stream = OperatingSystem.IsWindows()
+        var stream = OperatingSystem.IsWindows()
             ? await service.ExportAsync(provider, request, customNumberFormat: customNumberFormat)
             : await TryExportWithFallbackFontsAsync(service, provider, request, customNumberFormat);
 
@@ -229,11 +227,11 @@ public class ExportTests
     // Sometimes a font is available, however, it's corrupted or missing a table (for example, this can happen on
     // GitHub-hosted runners). We can't check directly if a font is missing a table or corrupted, but we can try
     // other fonts if this happens.
-    private static async Task<Stream> TryExportWithFallbackFontsAsync(
+    private static async Task<Stream?> TryExportWithFallbackFontsAsync(
         ExcelDataTableExportService service,
         IDataTableDataProvider provider,
         DataTableDataRequest request,
-        IDictionary<int, string> customNumberFormat)
+        IDictionary<int, string>? customNumberFormat)
     {
         var fontFamilies = SystemFonts.Collection.Families.ToArray();
 
