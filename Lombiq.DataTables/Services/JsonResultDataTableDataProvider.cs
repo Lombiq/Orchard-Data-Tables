@@ -158,7 +158,7 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
         return (order.IsAscending ? intermediate.Order() : intermediate.OrderDescending()).Select(item => item.Original);
     }
 
-    private sealed record OrderByColumnItem(JsonObject Original, IComparable OrderBy) : IComparable
+    private sealed record OrderByColumnItem(JsonObject Original, IComparable? OrderBy) : IComparable
     {
         public static OrderByColumnItem Create(JsonObject item, string jsonPathQuery)
         {

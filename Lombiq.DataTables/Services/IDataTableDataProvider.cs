@@ -46,7 +46,7 @@ public interface IDataTableDataProvider
     /// </summary>
     /// <param name="queryId">May be used to hint additional conditions during dynamic column generation.</param>
     /// <returns>The description of the columns.</returns>
-    Task<DataTableColumnsDefinition> GetColumnsDefinitionAsync(string queryId);
+    Task<DataTableColumnsDefinition> GetColumnsDefinitionAsync(string? queryId);
 
     /// <summary>
     /// If the table supports child rows, provides them similarly to <see cref="GetRowsAsync"/>.

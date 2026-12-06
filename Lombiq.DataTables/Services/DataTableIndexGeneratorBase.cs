@@ -60,5 +60,5 @@ public abstract class DataTableIndexGeneratorBase<TIndex>
         }
     }
 
-    protected abstract Task<TIndex> GenerateIndexAsync(ContentItem contentItem);
+    protected abstract Task<TIndex?> GenerateIndexAsync(ContentItem contentItem);
 }

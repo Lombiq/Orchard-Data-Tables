@@ -30,7 +30,7 @@ public class MockDataProvider : JsonResultDataTableDataProvider
     private readonly object[][] _dataSet;
 
     public override LocalizedString Description { get; } = new("Test", "Test");
-    public override IEnumerable<Permission> AllowedPermissions { get; }
+    public override IEnumerable<Permission> AllowedPermissions { get; } = [];
 
     public MockDataProvider(
         object[][] dataSet,
@@ -39,19 +39,18 @@ public class MockDataProvider : JsonResultDataTableDataProvider
         DataTableColumnsDefinition? definition = null)
         : base(
             new DataTableDataProviderServices(
-                httpContextAccessor: null,
-                linkGenerator: null,
+                httpContextAccessor: null!,
+                linkGenerator: null!,
                 CreateLiquidTemplateManager(memoryCache, serviceProvider),
                 memoryCache,
-                shapeFactory: null,
-                session: null,
-                authorizationService: null,
-                contentManager: null),
+                shapeFactory: null!,
+                session: null!,
+                authorizationService: null!,
+                contentManager: null!),
             new StringLocalizer<MockDataProvider>(new NullStringLocalizerFactory()))
     {
         _dataSet = dataSet;
-        Definition = definition;
-        AllowedPermissions = null;
+        Definition = definition ?? new DataTableColumnsDefinition();
     }
 
     protected override async Task<JsonResultDataTableDataProviderResult> GetResultsAsync(DataTableDataRequest request)

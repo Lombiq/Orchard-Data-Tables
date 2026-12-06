@@ -57,13 +57,13 @@ public class EmployeeDataTableIndexGenerator : DataTableIndexGeneratorBase<Emplo
 
     // The deletion of old index rows is already handled, but you need to add the new ones. If you need to return
     // multiple, then override GenerateIndexAsync() instead.
-    protected override Task<EmployeeDataTableIndex> GenerateIndexAsync(ContentItem contentItem)
-    {
-        if (!contentItem.TryGet<EmployeePart>(out var part)) return Task.FromResult<EmployeeDataTableIndex>(null);
+    protected override Task<EmployeeDataTableIndex?> GenerateIndexAsync(ContentItem contentItem) =>
+        Task.FromResult(contentItem.TryGet<EmployeePart>(out var part) ? GenerateIndex(part) : null);
 
-        var index = new EmployeeDataTableIndex
+    private static EmployeeDataTableIndex GenerateIndex(EmployeePart part) =>
+        new()
         {
-            ContentItemId = contentItem.ContentItemId,
+            ContentItemId = part.ContentItem.ContentItemId,
             Name = part.Name.Text,
             Position = part.Position.Text,
             Office = part.Office.Text,
@@ -71,9 +71,6 @@ public class EmployeeDataTableIndexGenerator : DataTableIndexGeneratorBase<Emplo
             StartDate = part.StartDate.Value,
             Salary = part.Salary.Value is { } salary ? (int?)salary : null,
         };
-
-        return Task.FromResult(index);
-    }
 
     // Note that if you add or change the table after there is already content, you need to create a maintenance action
     // to regenerate the indexes. This should fetch the content items that need to be regenerated and call

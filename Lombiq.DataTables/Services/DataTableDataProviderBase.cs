@@ -47,7 +47,7 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
 
     public virtual Task<DataTableChildRowResponse> GetChildRowAsync(int contentItemId) => throw new NotSupportedException();
 
-    public virtual Task<DataTableColumnsDefinition> GetColumnsDefinitionAsync(string queryId) =>
+    public virtual Task<DataTableColumnsDefinition> GetColumnsDefinitionAsync(string? queryId) =>
         Task.FromResult(GetColumnsDefinitionInner(queryId));
 
     public string GetActionsColumn(string columnName = nameof(ContentItem.ContentItemId), bool fromJson = false)
@@ -80,7 +80,7 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
     /// </summary>
     /// <param name="queryId">May be used to dynamically generate the result.</param>
     /// <returns>The default columns definition of this provider.</returns>
-    protected virtual DataTableColumnsDefinition GetColumnsDefinitionInner(string queryId) =>
+    protected virtual DataTableColumnsDefinition GetColumnsDefinitionInner(string? queryId) =>
         throw new NotSupportedException(
             $"You must override {nameof(GetColumnsDefinitionAsync)} or {nameof(GetColumnsDefinitionInner)}.");
 
