@@ -4,5 +4,5 @@ namespace Lombiq.DataTables.Models;
 
 public class DataTableColumnsDefinitionPart : ContentPart
 {
-    public DataTableColumnsDefinition Definition { get; set; }
+    public DataTableColumnsDefinition Definition { get; set; } = new();
 }

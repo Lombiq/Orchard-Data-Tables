@@ -16,7 +16,7 @@ public class ExportDate
     public int Year { get; set; }
     public int Month { get; set; }
     public int Day { get; set; }
-    public string ExcelFormat { get; set; }
+    public string? ExcelFormat { get; set; }
 
     public static bool IsInstance(JsonObject jsonObject) =>
         jsonObject.HasMatchingTypeProperty<ExportDate>();

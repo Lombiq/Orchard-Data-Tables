@@ -53,7 +53,7 @@ public sealed class RowsController : Controller
     /// </remarks>
     [IgnoreAntiforgeryToken]
     [HttpGet]
-    public async Task<ActionResult<DataTableDataResponse>> Get([FromJsonQueryString(Name = "requestJson")] DataTableDataRequest request)
+    public async Task<ActionResult<DataTableDataResponse>> Get([FromJsonQueryString(Name = "requestJson")] DataTableDataRequest? request)
     {
         if (request == null) return BadRequest();
         if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -100,9 +100,12 @@ public sealed class RowsController : Controller
 
         if (string.IsNullOrWhiteSpace(name)) name = _exportServices.Keys.First();
 
-        var dataProvider = _dataTableDataProviderAccessor.GetDataProvider(request.DataProvider);
-        var stream = await _exportServices[name].ExportAsync(dataProvider, request);
+        if (_dataTableDataProviderAccessor.GetDataProvider(request.DataProvider) is not { } dataProvider)
+        {
+            return NotFound();
+        }
 
+        var stream = await _exportServices[name].ExportAsync(dataProvider, request);
         return new FileStreamResult(stream, _exportServices[name].ContentType)
         {
             FileDownloadName = _exportServices[name].DefaultFileName,

@@ -9,8 +9,8 @@ public class ActionsDescriptor
 {
     private const string OrchardCoreContents = "OrchardCore.Contents";
 
-    public string Id { get; set; }
-    public IEnumerable<ExportLink> MenuItems { get; set; }
+    public string? Id { get; set; }
+    public IEnumerable<ExportLink>? MenuItems { get; set; }
     public bool WithDefaults { get; set; } = true;
 
     public IEnumerable<ExportLink> GetAllMenuItems(

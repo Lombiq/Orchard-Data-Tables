@@ -5,7 +5,7 @@ namespace Lombiq.DataTables.Models;
 
 public class DataTableOrder
 {
-    public string Column { get; set; }
+    public string? Column { get; set; }
 
     [JsonIgnore]
     public SortingDirection Direction { get; set; }

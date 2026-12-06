@@ -112,28 +112,28 @@ public abstract class IndexBasedDataTableDataProvider<TIndex> : DataTableDataPro
         var parameterName = $"{nameof(ColumnSearchAsync)}_{definition.Name}";
 
         sqlBuilder.WhereAnd($"{GetIndexColumnName(definition)} LIKE @{parameterName}");
-        sqlBuilder.Parameters[parameterName] = $"%{columnFilter.Search.Value}%";
+        sqlBuilder.Parameters[parameterName] = $"%{columnFilter.Search!.Value}%";
 
         return Task.CompletedTask;
     }
 
     protected void Sort(
         ISqlBuilder sqlBuilder,
-        IEnumerable<DataTableOrder> orders,
+        IEnumerable<DataTableOrder>? orders,
         DataTableColumnsDefinition columnsDefinition)
     {
         var wasOrderedOnce = false;
         var columns = typeof(TIndex).GetProperties().Select(property => property.Name).ToHashSet();
 
         orders = orders?
+            .Where(order => !string.IsNullOrEmpty(order.Column))
             .SelectWhere(
                 order => new DataTableOrder
                 {
-                    Column = GetIndexColumnName(order.Column),
+                    Column = GetIndexColumnName(order.Column!),
                     Direction = order.Direction,
                 },
-                order => columns.Contains(order.Column)
-            );
+                order => columns.Contains(order.Column!));
         var ordersList = orders?.ToList() ?? [];
 
         if (ordersList.Count == 0)
@@ -178,6 +178,8 @@ public abstract class IndexBasedDataTableDataProvider<TIndex> : DataTableDataPro
 
     private static void OrderByColumn(ISqlBuilder sqlBuilder, DataTableOrder order, bool wasOrderedOnce)
     {
+        if (string.IsNullOrEmpty(order.Column)) return;
+
         if (!wasOrderedOnce)
         {
             if (order.Direction == SortingDirection.Ascending) sqlBuilder.OrderBy(order.Column);

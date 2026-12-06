@@ -7,7 +7,7 @@ public class JsonResultDataTableDataProviderResult
     /// <summary>
     /// Gets or sets the results given by the provider.
     /// </summary>
-    public IEnumerable<object> Results { get; set; }
+    public IEnumerable<object>? Results { get; set; }
 
     public bool IsPaginated { get; set; }
     public bool IsFiltered { get; set; }

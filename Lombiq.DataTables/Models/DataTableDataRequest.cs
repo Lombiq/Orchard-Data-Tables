@@ -6,9 +6,9 @@ namespace Lombiq.DataTables.Models;
 
 public class DataTableDataRequest
 {
-    public string QueryId { get; set; }
+    public required string QueryId { get; set; }
 
-    public string DataProvider { get; set; }
+    public required string DataProvider { get; set; }
 
     [JsonRequired]
     public int Draw { get; set; }
@@ -19,11 +19,11 @@ public class DataTableDataRequest
     [JsonRequired]
     public int Length { get; set; }
 
-    public IEnumerable<DataTableColumn> ColumnFilters { get; set; }
+    public IEnumerable<DataTableColumn>? ColumnFilters { get; set; }
 
-    public DataTableSearchParameters Search { get; set; }
+    public DataTableSearchParameters? Search { get; set; }
 
-    public IEnumerable<DataTableOrder> Order { get; set; }
+    public IEnumerable<DataTableOrder>? Order { get; set; }
 
     public bool HasSearch => !string.IsNullOrWhiteSpace(Search?.Value);
 

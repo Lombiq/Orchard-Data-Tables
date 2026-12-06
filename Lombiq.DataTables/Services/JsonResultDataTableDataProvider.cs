@@ -35,7 +35,7 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
         };
 
         var metaData = await GetResultsAsync(request);
-        var results = metaData.Results.AsList();
+        var results = metaData.Results?.AsList() ?? [];
         if (results.Count == 0) return DataTableDataResponse.Empty();
         var recordsFiltered = metaData.Count >= 0 && !metaData.IsFiltered ? metaData.Count : results.Count;
         var recordsTotal = results.Count;
@@ -43,8 +43,8 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
         if (metaData.CountFiltered >= 0) recordsFiltered = metaData.CountFiltered;
 
         var json = results[0] is JsonObject
-            ? results.Cast<JsonObject>()
-            : results.Select(result => JObject.FromObject(result));
+            ? results.OfType<JsonObject>()
+            : results.SelectWhere(result => JObject.FromObject(result));
         if (!string.IsNullOrEmpty(order.Column)) json = OrderByColumn(json, order);
 
         if (request.Search?.IsRegex == true)
@@ -102,7 +102,7 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
             IEnumerable<DataTableColumnDefinition> columns,
             bool hasSearch,
             string searchValue,
-            IReadOnlyCollection<DataTableColumn> columnFilters)
+            IReadOnlyCollection<DataTableColumn>? columnFilters)
     {
         static string PrepareToken(JsonNode node) =>
             node switch
@@ -115,11 +115,12 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
 
         var filteredRows = rows;
 
+        columnFilters = columnFilters?.Where(filter => !string.IsNullOrWhiteSpace(filter.Name)).ToList();
         if (columnFilters?.Count > 0)
         {
             filteredRows = filteredRows.Where(row =>
                 columnFilters.All(filter =>
-                    row.ValuesDictionary.TryGetValue(filter.Name, out var token) &&
+                    row.ValuesDictionary.TryGetValue(filter.Name!, out var token) &&
                     token?.ToString()?.Contains(filter.Search.Value, StringComparison.InvariantCulture) == true));
         }
 
@@ -151,8 +152,9 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
 
     private static IEnumerable<JsonObject> OrderByColumn(IEnumerable<JsonObject> json, DataTableOrder order)
     {
-        var orderColumnName = order.Column.Replace('_', '.');
+        if (string.IsNullOrEmpty(order.Column)) return json;
 
+        var orderColumnName = order.Column.Replace('_', '.');
         var intermediate = json.Select(item => OrderByColumnItem.Create(item, orderColumnName));
 
         return (order.IsAscending ? intermediate.Order() : intermediate.OrderDescending()).Select(item => item.Original);

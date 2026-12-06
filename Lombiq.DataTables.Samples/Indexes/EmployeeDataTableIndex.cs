@@ -12,11 +12,11 @@ public class EmployeeDataTableIndex : MapIndex
     // EmployeeJsonResult there, because it serves the same purpose. This one doesn't have the Actions property which
     // only contains additional data related to the user visiting the page. Also the numeric types are smaller to
     // conserve space in the database. This can be very important on large sets.
-    public string ContentItemId { get; set; }
+    public required string ContentItemId { get; set; }
 
-    public string Name { get; set; }
-    public string Position { get; set; }
-    public string Office { get; set; }
+    public required string Name { get; set; }
+    public required string Position { get; set; }
+    public required string Office { get; set; }
     public short? Age { get; set; }
     public DateTime? StartDate { get; set; }
     public int? Salary { get; set; }

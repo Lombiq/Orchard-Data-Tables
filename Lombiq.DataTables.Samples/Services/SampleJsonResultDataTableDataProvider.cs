@@ -60,23 +60,23 @@ public class SampleJsonResultDataTableDataProvider : JsonResultDataTableDataProv
         var totalCount = await query.CountAsync(_hca.HttpContext?.RequestAborted ?? default);
 
         // For the sake of simplicity, we only make this one column searchable. With a content part index you can search
-        // all the relevant fields on the database side. Otherwise you'd need to do the filtering offline after
+        // all the relevant fields on the database side. Otherwise, you'd need to do the filtering offline after
         // downloading all possible rows from the database server without pagination. That can be very slow on larger
         // tables so avoid it if possible. If you need to filter by some computed data, consider using an
         // IndexBasedDataTableDataProvider instead so you can prepare the calculations in a separate index when the
         // backing data changes.
-        var isFiltered = request.HasSearch;
-        if (isFiltered) query = query.Where(index => index.DisplayText.Contains(request.Search.Value));
+        var isFiltered = request.HasSearch && !string.IsNullOrWhiteSpace(request.Search?.Value);
+        if (isFiltered) query = query.Where(index => index.DisplayText.Contains(request.Search!.Value!));
         var filteredCount = isFiltered ? await query.CountAsync(_hca.HttpContext?.RequestAborted ?? default) : -1;
 
         // For the same reason we can only paginate on the SQL side if it's sorted by name. This is why, unless you have
         // use for content part indexes anyway it's best to use IndexBasedDataTableDataProvider for large data. The
         // query needs to be ordered before it can be reliably paginated; you may need to branch this for all orderable
         // columns.
-        var isPaginated = request.Order.FirstOrDefault()?.Column == nameof(EmployeeJsonResult.Name);
+        var isPaginated = request.Order?.FirstOrDefault()?.Column == nameof(EmployeeJsonResult.Name);
         if (isPaginated)
         {
-            query = request.Order.First().IsAscending
+            query = request.Order!.First().IsAscending
                 ? query.OrderBy(index => index.DisplayText)
                 : query.OrderByDescending(index => index.DisplayText);
         }
@@ -126,7 +126,7 @@ public class SampleJsonResultDataTableDataProvider : JsonResultDataTableDataProv
     // The latter is ideal in most cases, but the async version is available in case you need to fetch a site setting or
     // database value before providing your columns.
     // The this.DefineColumns extension lets you simply provide a default sorting column, sorting direction and an array
-    // of property name-display text pairs. However you are free to make your DataTableColumnsDefinition from scratch if
+    // of property name-display text pairs. However, you are free to make your DataTableColumnsDefinition from scratch if
     // you need it.
     // You can also amend a regex search-replace pattern which will be applied to every cell in that column. This is
     // also a good way to inject Liquid expressions into the value, which are evaluated on the server side before the
@@ -146,14 +146,14 @@ public class SampleJsonResultDataTableDataProvider : JsonResultDataTableDataProv
 
     public class EmployeeJsonResult
     {
-        public string ContentItemId { get; set; }
-        public string Name { get; set; }
-        public string Position { get; set; }
-        public string Office { get; set; }
+        public string? ContentItemId { get; set; }
+        public string? Name { get; set; }
+        public string? Position { get; set; }
+        public string? Office { get; set; }
         public decimal? Age { get; set; }
         public DateTime? StartDate { get; set; }
         public decimal? Salary { get; set; }
-        public ActionsDescriptor Actions { get; set; }
+        public ActionsDescriptor? Actions { get; set; }
     }
 
     // Once you log in as admin you can access it on the /Admin/DataTable/SampleJsonResultDataTableDataProvider or the

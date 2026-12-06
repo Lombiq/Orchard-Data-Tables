@@ -22,7 +22,7 @@ public class VueModel
     /// </summary>
     [JsonPropertyName("text")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string Text { get; set; }
+    public string? Text { get; set; }
 
     /// <summary>
     /// Gets or sets the HTML content to be rendered inside the cell. When used <see cref="Text"/> and <see
@@ -30,7 +30,7 @@ public class VueModel
     /// </summary>
     [JsonPropertyName("html")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string Html { get; set; }
+    public string? Html { get; set; }
 
     /// <summary>
     /// Gets or sets the value used for sorting. If <see langword="null"/> or empty, the value of <see cref="Text"/> is
@@ -38,18 +38,18 @@ public class VueModel
     /// </summary>
     [JsonPropertyName("sort")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public object Sort { get; set; }
+    public object? Sort { get; set; }
 
     /// <summary>
     /// Gets or sets the URL to be used in the <c>href</c> attributes. When this is used <see cref="Html"/> is ignored.
     /// </summary>
     [JsonPropertyName("href")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string Href { get; set; }
+    public string? Href { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("multipleLinks")]
-    public IEnumerable<MultipleHrefValue> MultipleLinks { get; set; }
+    public IEnumerable<MultipleHrefValue>? MultipleLinks { get; set; }
 
     /// <summary>
     /// Gets or sets the Bootstrap badge class of the cell. To be used along with <see cref="Text"/> and optionally <see
@@ -57,7 +57,7 @@ public class VueModel
     /// </summary>
     [JsonPropertyName("badge")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public object Badge { get; set; }
+    public object? Badge { get; set; }
 
     /// <summary>
     /// Gets or sets the data used as extra information to be consumed by <c>special</c> event so the contents can be
@@ -65,7 +65,7 @@ public class VueModel
     /// </summary>
     [JsonPropertyName("special")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public object Special { get; set; }
+    public object? Special { get; set; }
 
     /// <summary>
     /// Gets or sets the value of an <c>&lt;input type="hidden"&gt;</c> element that's rendered after the table (so
@@ -73,21 +73,21 @@ public class VueModel
     /// a <c>form</c> element.
     /// </summary>
     [JsonIgnore]
-    public HiddenInputValue HiddenInput { get; set; }
+    public HiddenInputValue? HiddenInput { get; set; }
 
     /// <summary>
     /// Gets or sets the <c>Array</c> value of <c>hiddenInput</c>. Same as <see cref="HiddenInput"/>, except it contains
     /// multiple instances in case the same cell needs to render several hidden <c>input</c> elements.
     /// </summary>
     [JsonIgnore]
-    public IEnumerable<HiddenInputValue> HiddenInputs { get; set; }
+    public IEnumerable<HiddenInputValue>? HiddenInputs { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("hiddenInput")]
     [JsonInclude]
-    internal object HiddenInputSerialize
+    internal object? HiddenInputSerialize
     {
-        get => (object)HiddenInput ?? HiddenInputs;
+        get => (object?)HiddenInput ?? HiddenInputs;
         set
         {
             switch (value)
@@ -106,7 +106,7 @@ public class VueModel
         }
     }
 
-    public VueModel(IContent content, bool isEditor, IUrlHelper urlHelper)
+    public VueModel(IContent? content, bool isEditor, IUrlHelper urlHelper)
     {
         if (content == null) return;
 
@@ -146,7 +146,7 @@ public class VueModel
                 return castRow;
             });
 
-        return JArray.FromObject(rows);
+        return JArray.FromObject(rows)!;
     }
 
     public static IDictionary<string, string> CreateTextForIcbinDataTable(IHtmlLocalizer localizer) =>
@@ -162,19 +162,19 @@ public class VueModel
     public class HiddenInputValue
     {
         [JsonPropertyName("name")]
-        public string Name { get; set; }
+        public string? Name { get; set; }
 
         [JsonPropertyName("value")]
-        public string Value { get; set; }
+        public string? Value { get; set; }
     }
 
     public class MultipleHrefValue
     {
         [JsonPropertyName("url")]
-        public string Url { get; set; }
+        public string? Url { get; set; }
 
         [JsonPropertyName("text")]
-        public string Text { get; set; }
+        public string? Text { get; set; }
     }
 
     public static class BadgeNames

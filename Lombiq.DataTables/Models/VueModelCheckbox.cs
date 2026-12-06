@@ -14,10 +14,10 @@ public class VueModelCheckbox
     public string Type => "checkbox";
 
     [JsonPropertyName("name")]
-    public string Name { get; set; }
+    public required string Name { get; set; }
 
     [JsonPropertyName("text")]
-    public string Text { get; set; }
+    public required string Text { get; set; }
 
     [JsonPropertyName("value")]
     public bool? Value { get; set; }
