@@ -23,8 +23,8 @@ public class ExcelDataTableExportService : IDataTableExportService
     public async Task<Stream> ExportAsync(
         IDataTableDataProvider dataProvider,
         DataTableDataRequest request,
-        DataTableColumnsDefinition columnsDefinition = null,
-        IDictionary<int, string> customNumberFormat = null)
+        DataTableColumnsDefinition? columnsDefinition = null,
+        IDictionary<int, string>? customNumberFormat = null)
     {
         columnsDefinition ??= await dataProvider.GetColumnsDefinitionAsync(request.QueryId);
         var columns = columnsDefinition.Columns.Where(column => column.Exportable).ToList();
@@ -64,8 +64,8 @@ public class ExcelDataTableExportService : IDataTableExportService
         string[] columns,
         JsonNode[][] results,
         IStringLocalizer<ExcelDataTableExportService> localizer,
-        string error = null,
-        IDictionary<int, string> customNumberFormat = null)
+        string? error = null,
+        IDictionary<int, string>? customNumberFormat = null)
     {
         // The worksheet name must be a non-empty string no longer than 31 characters. If you give it a longer name in
         // Microsoft Excel or LibreOffice Calc and then save it in the XLSX (Excel 2007-365) format, the result will

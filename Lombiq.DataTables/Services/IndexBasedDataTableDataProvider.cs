@@ -156,7 +156,7 @@ public abstract class IndexBasedDataTableDataProvider<TIndex> : DataTableDataPro
         }
     }
 
-    protected ExportLink CreateLink(string id, string text, string tab = null) =>
+    protected ExportLink CreateLink(string id, string text, string? tab = null) =>
         id == null
             ? null
             : new ExportLink(

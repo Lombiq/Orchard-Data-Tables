@@ -9,14 +9,14 @@ public static class DataTableContentItemExtensions
         this ContentItem contentItem,
         LinkGenerator linkGenerator,
         HttpContext httpContext,
-        string bootstrapTabType = null) =>
+        string? bootstrapTabType = null) =>
         CreateEditLink(contentItem.ContentItemId, linkGenerator, httpContext, bootstrapTabType);
 
     public static string CreateEditLink(
         string contentItemId,
         LinkGenerator linkGenerator,
         HttpContext httpContext,
-        string bootstrapTabType = null) =>
+        string? bootstrapTabType = null) =>
         linkGenerator.GetUriByAction(
             httpContext,
             "Edit",

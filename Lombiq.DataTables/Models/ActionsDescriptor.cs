@@ -38,7 +38,7 @@ public class ActionsDescriptor
         LinkGenerator linkGenerator,
         IStringLocalizer<ActionsDescriptor> stringLocalizer,
         string returnUrl,
-        LocalizedString text = null)
+        LocalizedString? text = null)
     {
         var values = new { area = OrchardCoreContents, contentItemId, returnUrl };
 
@@ -53,7 +53,7 @@ public class ActionsDescriptor
         LinkGenerator linkGenerator,
         IStringLocalizer<ActionsDescriptor> stringLocalizer,
         string returnUrl,
-        LocalizedString text = null)
+        LocalizedString? text = null)
     {
         var values = new { area = OrchardCoreContents, contentItemId, returnUrl };
 

@@ -14,5 +14,5 @@ public class JsonResultDataTableDataProviderResult
     public int Count { get; set; } = -1;
     public int CountFiltered { get; set; } = -1;
 
-    public JsonResultDataTableDataProviderResult(IEnumerable<object> results = null) => Results = results;
+    public JsonResultDataTableDataProviderResult(IEnumerable<object>? results = null) => Results = results;
 }

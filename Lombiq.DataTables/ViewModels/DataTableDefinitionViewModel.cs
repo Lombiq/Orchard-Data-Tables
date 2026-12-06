@@ -13,7 +13,7 @@ public class DataTableDefinitionViewModel : DataTableDataViewModel
     public string DataTableCssClasses { get; set; }
     public JsonObject AdditionalDatatableOptions { get; }
 
-    public DataTableDefinitionViewModel(JsonObject additionalDatatableOptions = null)
+    public DataTableDefinitionViewModel(JsonObject? additionalDatatableOptions = null)
     {
         if (additionalDatatableOptions != null) AdditionalDatatableOptions = additionalDatatableOptions;
     }

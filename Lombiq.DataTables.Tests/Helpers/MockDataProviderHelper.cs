@@ -18,7 +18,7 @@ public static class MockDataProviderHelper
         int length,
         int orderColumnIndex,
         IMemoryCache memoryCache,
-        IServiceProvider shellContextServiceProvider = null)
+        IServiceProvider? shellContextServiceProvider = null)
     {
         // For when Liquid is not needed.
         shellContextServiceProvider ??= new ServiceCollection().BuildServiceProvider();

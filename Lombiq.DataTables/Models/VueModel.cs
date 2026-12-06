@@ -116,14 +116,14 @@ public class VueModel
             : urlHelper.DisplayContentItem(content);
     }
 
-    public VueModel(string text = null, string href = null, object sort = null)
+    public VueModel(string? text = null, string? href = null, object? sort = null)
     {
         Text = text;
         Href = href;
         Sort = sort;
     }
 
-    public VueModel(int number, string href = null)
+    public VueModel(int number, string? href = null)
         : this(number.ToString(CultureInfo.InvariantCulture), href, number)
     {
     }

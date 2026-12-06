@@ -87,7 +87,7 @@ public sealed class RowsController : Controller
 
     public async Task<ActionResult<DataTableDataResponse>> Export(
         [FromJsonQueryString(Name = "requestJson")] DataTableDataRequest request,
-        string name = null,
+        string? name = null,
         bool exportAll = true)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);

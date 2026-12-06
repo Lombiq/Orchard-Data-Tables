@@ -36,7 +36,7 @@ public class MockDataProvider : JsonResultDataTableDataProvider
         object[][] dataSet,
         IMemoryCache memoryCache,
         IServiceProvider serviceProvider,
-        DataTableColumnsDefinition definition = null)
+        DataTableColumnsDefinition? definition = null)
         : base(
             new DataTableDataProviderServices(
                 httpContextAccessor: null,
