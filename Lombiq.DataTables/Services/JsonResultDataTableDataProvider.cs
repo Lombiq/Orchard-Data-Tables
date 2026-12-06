@@ -187,7 +187,7 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
             return new(item, orderBy);
         }
 
-        public int CompareTo(object obj)
+        public int CompareTo(object? obj)
         {
             var thisOrderBy = OrderBy ?? string.Empty;
             var thatOrderBy = (obj as OrderByColumnItem)?.OrderBy ?? string.Empty;
