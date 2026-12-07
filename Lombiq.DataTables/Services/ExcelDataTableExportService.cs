@@ -27,15 +27,15 @@ public class ExcelDataTableExportService : IDataTableExportService
         IDictionary<int, string>? customNumberFormat = null)
     {
         columnsDefinition ??= await dataProvider.GetColumnsDefinitionAsync(request.QueryId);
-        var columns = columnsDefinition.Columns.Where(column => column.Exportable).ToList();
+        var columns = columnsDefinition.Columns.Where(column => column.Exportable && !string.IsNullOrEmpty(column.Name)).ToList();
         var response = await dataProvider.GetRowsAsync(request);
         var results = response.Data
-            .Select(item => columns.Select(column => item.GetValueAsJsonNode(column.Name)).ToArray())
+            .Select(item => columns.Select(column => item.GetValueAsJsonNode(column.Name!)).ToArray())
             .ToArray();
 
         return CollectionToStream(
             dataProvider.Description,
-            columns.Select(column => column.Text).ToArray(),
+            columns.Select(column => column.Text ?? string.Empty).ToArray(),
             results,
             T,
             response.Error,
@@ -62,7 +62,7 @@ public class ExcelDataTableExportService : IDataTableExportService
     public static Stream CollectionToStream(
         string worksheetName,
         string[] columns,
-        JsonNode[][] results,
+        JsonNode?[][] results,
         IStringLocalizer<ExcelDataTableExportService> localizer,
         string? error = null,
         IDictionary<int, string>? customNumberFormat = null)
@@ -70,7 +70,7 @@ public class ExcelDataTableExportService : IDataTableExportService
         // The worksheet name must be a non-empty string no longer than 31 characters. If you give it a longer name in
         // Microsoft Excel or LibreOffice Calc and then save it in the XLSX (Excel 2007-365) format, the result will
         // also be truncated when reopened so this is an authentic behavior.
-        worksheetName = worksheetName?.Trim();
+        worksheetName = worksheetName.Trim();
         worksheetName = string.IsNullOrEmpty(worksheetName)
             ? localizer["Sheet1"]
             : worksheetName[..Math.Min(31, worksheetName.Length)];
@@ -89,8 +89,7 @@ public class ExcelDataTableExportService : IDataTableExportService
         worksheet.Range(1, 1, 1, columns.Length).Style.Font.Bold = true;
         worksheet.SheetView.Freeze(1, 0);
 
-        // Permit it to be null if we don't plan to use it anyway.
-        var dateFormat = localizer == null ? string.Empty : localizer["mm\"/\"dd\"/\"yyyy"].Value;
+        var dateFormat = localizer["mm\"/\"dd\"/\"yyyy"].Value;
 
         // Create table body.
         for (var i = 0; i < results.Length; i++)
@@ -119,8 +118,10 @@ public class ExcelDataTableExportService : IDataTableExportService
         return Save(workbook);
     }
 
-    private static void CreateTableCell(IXLCell cell, JsonNode node, string dateFormat, IStringLocalizer localizer)
+    private static void CreateTableCell(IXLCell cell, JsonNode? node, string dateFormat, IStringLocalizer localizer)
     {
+        if (node == null) return;
+
         if (node.HasMatchingTypeProperty<ExportLink>())
         {
             var link = node.ToObject<ExportLink>();
@@ -134,12 +135,12 @@ public class ExcelDataTableExportService : IDataTableExportService
         }
         else if (node.HasMatchingTypeProperty<DateTimeJsonConverter.DateTimeTicks>())
         {
-            cell.Value = node.ToObject<DateTimeJsonConverter.DateTimeTicks>().ToDateTime();
+            cell.Value = node.ToObject<DateTimeJsonConverter.DateTimeTicks>()?.ToDateTime();
             cell.Style.DateFormat.Format = dateFormat;
         }
         else if (node is JsonArray array)
         {
-            cell.Value = string.Join(", ", array.Select(item => item.ToString()));
+            cell.Value = string.Join(", ", array.SelectWhere(item => item?.ToString()));
         }
         else if (node is JsonValue value)
         {

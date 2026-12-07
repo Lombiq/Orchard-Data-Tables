@@ -89,7 +89,7 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
         IList<DataTableColumnDefinition> columns) =>
         json.Select((result, index) =>
             new DataTableRow(index, columns
-                .Select(column => new DataTableCell(column.Name, column.Regex, Token: result.SelectNode(column.Name)))
+                .Select(column => new DataTableCell(column.Name!, column.Regex, Token: result.SelectNode(column.Name!)))
                 .ToDictionary(cell => cell.Name, cell => cell.ApplyRegexToToken())));
 
     protected async Task RenderLiquidAsync(IEnumerable<DataTableRow> rowList, IList<string> liquidColumns)

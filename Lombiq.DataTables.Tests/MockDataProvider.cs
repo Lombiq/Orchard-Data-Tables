@@ -57,7 +57,8 @@ public class MockDataProvider : JsonResultDataTableDataProvider
     {
         var columns = (await GetColumnsDefinitionAsync(queryId: null))
             .Columns
-            .Select((item, index) => new { item.Name, Index = index });
+            .Where(item => !string.IsNullOrEmpty(item.Name))
+            .Select((item, index) => new { Name = item.Name!, Index = index });
 
         return new(_dataSet
             .Select(row => JsonSerializer.SerializeToNode(columns.ToDictionary(column => column.Name, column => row[column.Index]), _options))

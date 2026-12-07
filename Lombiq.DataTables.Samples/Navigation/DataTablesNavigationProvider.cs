@@ -18,7 +18,10 @@ public class DataTablesNavigationProvider : MainMenuNavigationProviderBase
     {
     }
 
-    protected override void Build(NavigationBuilder builder) =>
+    protected override void Build(NavigationBuilder builder)
+    {
+        if (_hca.HttpContext == null) return;
+
         builder
             .Add(T["Data Tables"], builder => builder
                 .Add(T["Tag Helper"], itemBuilder => itemBuilder
@@ -27,9 +30,10 @@ public class DataTablesNavigationProvider : MainMenuNavigationProviderBase
                     .Action<SampleController>(_hca.HttpContext, controller => controller.ProviderWithShape()))
                 .Add(T["JSON-based Provider (Admin)"], AdminTable(nameof(SampleJsonResultDataTableDataProvider)))
                 .Add(T["Index-based Provider (Admin)"], AdminTable(nameof(SampleIndexBasedDataTableDataProvider))));
+    }
 
     private Action<NavigationItemBuilder> AdminTable(string name) =>
         itemBuilder => itemBuilder.ActionTask<TableController>(
-            _hca.HttpContext,
+            _hca.HttpContext!,
             controller => controller.Get(name, queryId: null, paging: true, viewAction: false));
 }

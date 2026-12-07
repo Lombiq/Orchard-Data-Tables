@@ -36,11 +36,11 @@ public class DataTableRow
         }
     }
 
-    public IEnumerable<string> GetValues() =>
-        ValuesDictionary.Values.Select(value => value.ToString());
+    public IEnumerable<string?> GetValues() =>
+        ValuesDictionary.Values.Select(value => value?.ToString());
 
     public IEnumerable<string> GetValuesOrderedByColumns(IEnumerable<DataTableColumnDefinition> columnDefinitions) =>
-        columnDefinitions.Select(columnDefinition => this[columnDefinition.Name] ?? string.Empty);
+        columnDefinitions.Select(columnDefinition => this[columnDefinition.Name ?? string.Empty] ?? string.Empty);
 
     internal JsonNode? GetValueAsJsonNode(string name) =>
         ValuesDictionary.GetMaybe(name) switch

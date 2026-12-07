@@ -18,14 +18,14 @@ public class DateTimeJsonConverter : JsonConverter<DateTime>
             return DateTime.Parse(node.GetValue<string>(), CultureInfo.InvariantCulture);
         }
 
-        if (node.HasMatchingTypeProperty<DateTimeTicks>())
+        if (node?.HasMatchingTypeProperty<DateTimeTicks>() == true)
         {
-            return node.ToObject<DateTimeTicks>().ToDateTime();
+            return node.ToObject<DateTimeTicks>()!.ToDateTime();
         }
 
-        if (node.HasMatchingTypeProperty<ExportDate>())
+        if (node?.HasMatchingTypeProperty<ExportDate>() == true)
         {
-            return (DateTime)node.ToObject<ExportDate>();
+            return (DateTime)node.ToObject<ExportDate>()!;
         }
 
         throw new InvalidOperationException("Unable to parse JSON!");

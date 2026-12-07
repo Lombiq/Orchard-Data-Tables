@@ -14,13 +14,13 @@ public class ActionsDescriptor
     public bool WithDefaults { get; set; } = true;
 
     public IEnumerable<ExportLink> GetAllMenuItems(
-        HttpContext context,
+        HttpContext? context,
         LinkGenerator linkGenerator,
         IStringLocalizer<ActionsDescriptor> stringLocalizer,
-        string returnUrl)
+        string? returnUrl)
     {
         if (string.IsNullOrEmpty(Id)) WithDefaults = false;
-        if (!WithDefaults) return MenuItems ?? [];
+        if (!WithDefaults || context == null || Id == null) return MenuItems ?? [];
 
         var links = new List<ExportLink>
         {
@@ -37,13 +37,13 @@ public class ActionsDescriptor
         HttpContext context,
         LinkGenerator linkGenerator,
         IStringLocalizer<ActionsDescriptor> stringLocalizer,
-        string returnUrl,
+        string? returnUrl = null,
         LocalizedString? text = null)
     {
         var values = new { area = OrchardCoreContents, contentItemId, returnUrl };
 
         return new ExportLink(
-            linkGenerator.GetUriByAction(context, "Edit", "Admin", values),
+            linkGenerator.GetUriByAction(context, "Edit", "Admin", values)!,
             (text ?? stringLocalizer["Edit"]).Value);
     }
 
@@ -52,13 +52,13 @@ public class ActionsDescriptor
         HttpContext context,
         LinkGenerator linkGenerator,
         IStringLocalizer<ActionsDescriptor> stringLocalizer,
-        string returnUrl,
+        string? returnUrl = null,
         LocalizedString? text = null)
     {
         var values = new { area = OrchardCoreContents, contentItemId, returnUrl };
 
         return new ExportLink(
-            linkGenerator.GetUriByAction(context, "Remove", "Admin", values),
+            linkGenerator.GetUriByAction(context, "Remove", "Admin", values)!,
             (text ?? stringLocalizer["Delete"]).Value,
             new Dictionary<string, string>
             {
