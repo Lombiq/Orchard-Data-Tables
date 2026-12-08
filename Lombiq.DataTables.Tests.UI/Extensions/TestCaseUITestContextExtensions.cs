@@ -148,12 +148,12 @@ public static class TestCaseUITestContextExtensions
         context.Exists(byTopMenu);
         context
             .GetAll(bySubMenu)
-            .Select(element => new Uri(element.GetAttribute("href")).PathAndQuery)
+            .Select(element => new Uri(element.GetAttribute("href").ShouldNotBeNull()).PathAndQuery)
             .ToArray()
             .ShouldBe(ExpectedSampleMainMenuElements);
     }
 
-    private static void VerifyText(UITestContext context, IEnumerable<object> texts) =>
+    private static void VerifyText(UITestContext context, IEnumerable<object?> texts) =>
         context.VerifyElementTexts(
             By.CssSelector(".dataTable tbody > tr:first-child td"),
             texts.Select(item => item is DateTime date
@@ -162,7 +162,7 @@ public static class TestCaseUITestContextExtensions
                     new CultureInfo(context.Configuration.BrowserConfiguration.AcceptLanguage.Name, useUserOverride: false))
                 : item));
 
-    private static IEnumerable<object> AdjustForProvider(object[] source) =>
+    private static IEnumerable<object?> AdjustForProvider(object[] source) =>
         source[..^1]
             .Concat(
             [
