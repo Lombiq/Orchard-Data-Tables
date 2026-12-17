@@ -57,6 +57,6 @@ public static class UITestContextExtensions
     private static string GetTableState(UITestContext context) =>
         context
             .GetAll(By.CssSelector(".dataTableWrapper td"))
-            .Select(element => element.Text.Trim())
+            .Select(element => element.GetTextTrimmed())
             .Join();
 }

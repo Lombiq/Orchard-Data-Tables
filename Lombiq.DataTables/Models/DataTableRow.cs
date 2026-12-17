@@ -10,12 +10,12 @@ public class DataTableRow
     [JsonExtensionData]
     [JsonInclude]
     [JsonPropertyName("valuesDictionary")]
-    internal IDictionary<string, object> ValuesDictionary { get; set; } = new Dictionary<string, object>();
+    internal IDictionary<string, object?> ValuesDictionary { get; set; } = new Dictionary<string, object?>();
 
     [JsonPropertyName("id")]
     public int Id { get; set; }
 
-    public string this[string name]
+    public string? this[string name]
     {
         get => ValuesDictionary.GetMaybe(name)?.ToString();
         set => ValuesDictionary[name] = value;
@@ -23,7 +23,7 @@ public class DataTableRow
 
     public DataTableRow() { }
 
-    public DataTableRow(int id, IDictionary<string, JsonNode> valuesDictionary)
+    public DataTableRow(int id, IDictionary<string, JsonNode?>? valuesDictionary)
     {
         Id = id;
 
@@ -36,13 +36,13 @@ public class DataTableRow
         }
     }
 
-    public IEnumerable<string> GetValues() =>
-        ValuesDictionary.Values.Select(value => value.ToString());
+    public IEnumerable<string?> GetValues() =>
+        ValuesDictionary.Values.Select(value => value?.ToString());
 
     public IEnumerable<string> GetValuesOrderedByColumns(IEnumerable<DataTableColumnDefinition> columnDefinitions) =>
-        columnDefinitions.Select(columnDefinition => this[columnDefinition.Name] ?? string.Empty);
+        columnDefinitions.Select(columnDefinition => this[columnDefinition.Name ?? string.Empty] ?? string.Empty);
 
-    internal JsonNode GetValueAsJsonNode(string name) =>
+    internal JsonNode? GetValueAsJsonNode(string name) =>
         ValuesDictionary.GetMaybe(name) switch
         {
             JsonNode node => node,

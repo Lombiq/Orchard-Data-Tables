@@ -17,7 +17,7 @@
     var columnsDefinition = viewModel.ColumnsDefinition ?? await Providers
         .Single(provider => provider.GetType().Name == dataProvider)
         .GetColumnsDefinitionAsync(queryId);
-    var columns = columnsDefinition?.Columns.ToList() ?? new List<DataTableColumnDefinition>();
+    var columns = columnsDefinition.Columns.ToList();
     var childRowsEnabled = viewModel.ChildRowsEnabled;
     var progressiveLoadingEnabled = viewModel.ProgressiveLoadingEnabled;
     var queryStringParametersLocalStorageKey = viewModel.QueryStringParametersLocalStorageKey ?? "";
@@ -25,9 +25,9 @@
     var dataTableCssClasses = string.IsNullOrEmpty(viewModel.DataTableCssClasses) ? "" : viewModel.DataTableCssClasses;
 
     var defaultSortingColumnIndex = Math.Max(
-        0, Math.Max(columns.FindIndex(column => column.Orderable), columns.FindIndex(column => column.Name == columnsDefinition?.DefaultSortingColumnName)));
+        0, Math.Max(columns.FindIndex(column => column.Orderable), columns.FindIndex(column => column.Name == columnsDefinition.DefaultSortingColumnName)));
 
-    var defaultSortingDirection = columnsDefinition?.DefaultSortingDirection ?? SortingDirection.Ascending;
+    var defaultSortingDirection = columnsDefinition.DefaultSortingDirection;
     var defaultSortingDirectionValue = defaultSortingDirection == SortingDirection.Ascending ? "asc" : "desc";
 
     var rowsApiUrl = Url.Action(nameof(RowsController.Get), typeof(RowsController).ControllerName(), new { FeatureIds.Area });
@@ -47,10 +47,10 @@
     ResourceManager.RegisterResource("stylesheet", ResourceNames.DataTables.Bootstrap5);
     ResourceManager.RegisterResource("stylesheet", ResourceNames.DataTables.Bootstrap5Buttons);
 
-    var hasViewAction = viewModel.AdditionalDatatableOptions?["viewAction"].GetValueKind() == JsonValueKind.True;
+    var hasViewAction = viewModel.AdditionalDatatableOptions?["viewAction"]?.GetValueKind() == JsonValueKind.True;
 
     var defaultOrder = new[] { new[] { defaultSortingColumnIndex.ToString(), defaultSortingDirectionValue } };
-    var dataTablesOptions = new Dictionary<string, object> { ["order"] = defaultOrder };
+    var dataTablesOptions = new Dictionary<string, object?> { ["order"] = defaultOrder };
     if (pageSize > 0) { dataTablesOptions["pageLength"] = pageSize; }
     if (viewModel.AdditionalDatatableOptions is { } options)
     {
@@ -60,7 +60,7 @@
         }
     }
 
-    var pluginOptions = new Dictionary<string, object>
+    var pluginOptions = new Dictionary<string, object?>
     {
         ["rowClassName"] = ElementNames.DataTableRowElementName,
         ["dataProvider"] = dataProvider,

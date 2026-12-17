@@ -17,7 +17,7 @@ public sealed class TableController : Controller
         _dataTableDataProviders = dataTableDataProviders;
 
     [Admin("DataTable/{providerName}/{queryId?}")]
-    public async Task<IActionResult> Get(string providerName, string queryId = null, bool paging = true, bool viewAction = false)
+    public async Task<IActionResult> Get(string providerName, string? queryId = null, bool paging = true, bool viewAction = false)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState);
 

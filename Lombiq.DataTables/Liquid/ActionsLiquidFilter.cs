@@ -61,25 +61,27 @@ public class ActionsLiquidFilter : ILiquidFilter
     {
         // These variables are declared separately because otherwise nameof wouldn't work claiming that the variable
         // doesn't exist in the scope. Once the variable is declared nameof can use it even if it's not defined yet.
-        string title, returnUrl;
-        title = arguments.HasNamed(nameof(title)) ? arguments[nameof(title)].ToStringValue() : T["Actions"];
+        string title;
+        string? returnUrl;
+
+        title = (arguments.HasNamed(nameof(title)) ? arguments[nameof(title)].ToStringValue() : null) ?? T["Actions"];
         returnUrl = arguments.HasNamed(nameof(returnUrl)) ? arguments[nameof(returnUrl)].ToStringValue() : null;
 
-        return input?.Type switch
+        return input.Type switch
         {
-            FluidValues.String => FromObjectAsync(new ActionsDescriptor { Id = input!.ToStringValue() }, title, returnUrl),
-            FluidValues.Object => input!.ToObjectValue() switch
+            FluidValues.String => FromObjectAsync(new ActionsDescriptor { Id = input.ToStringValue() }, title, returnUrl),
+            FluidValues.Object => input.ToObjectValue() switch
             {
                 ActionsDescriptor model => FromObjectAsync(model, title, returnUrl),
-                JsonNode jsonNode => FromObjectAsync(jsonNode.ToObject<ActionsDescriptor>(), title, returnUrl),
+                JsonNode jsonNode when jsonNode.ToObject<ActionsDescriptor>() is { } descriptor => FromObjectAsync(descriptor, title, returnUrl),
                 { } unknown => throw GetException(unknown),
                 _ => throw new ArgumentNullException(nameof(input)),
             },
-            _ => throw GetException(input?.Type),
+            _ => throw GetException(input.Type),
         };
     }
 
-    private async ValueTask<FluidValue> FromObjectAsync(ActionsDescriptor descriptor, string title, string returnUrl)
+    private async ValueTask<FluidValue> FromObjectAsync(ActionsDescriptor descriptor, string title, string? returnUrl)
     {
         IShape shape = await _shapeFactory.New.Lombiq_Datatables_Actions(
             ButtonTitle: title,

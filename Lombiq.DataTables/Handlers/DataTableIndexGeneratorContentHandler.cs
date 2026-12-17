@@ -115,7 +115,7 @@ public class DataTableIndexGeneratorContentHandler<TIndexGenerator, TIndex>
                 INNER JOIN {dataTableIndex} dataTable
                     ON old.{documentId} = dataTable.{documentId}
                 WHERE new.{contentItemId} IS NULL";
-        var invalidIds = await transaction.Connection.QueryAsync<int>(deletedSql, transaction: transaction);
+        var invalidIds = await transaction.Connection!.QueryAsync<int>(deletedSql, transaction: transaction);
 
         // OrchardCore.AuditTrail compatibility check. As it just uses the regular Orchard Core facilities there is no
         // need to make it a dependency.

@@ -45,6 +45,6 @@ public interface IDataTableExportService
     Task<Stream> ExportAsync(
         IDataTableDataProvider dataProvider,
         DataTableDataRequest request,
-        DataTableColumnsDefinition columnsDefinition = null,
-        IDictionary<int, string> customNumberFormat = null);
+        DataTableColumnsDefinition? columnsDefinition = null,
+        IDictionary<int, string>? customNumberFormat = null);
 }

@@ -126,6 +126,16 @@ public static class DataTableDataProviderExtensions
         LinkGenerator linkGenerator,
         IStringLocalizer<ActionsDescriptor> actionsStringLocalizer)
     {
+        if (hca.HttpContext == null)
+        {
+            return new ActionsDescriptor
+            {
+                Id = contentItemId,
+                MenuItems = [],
+                WithDefaults = false,
+            };
+        }
+
         var returnUrl = linkGenerator.GetPathByAction(
             hca.HttpContext,
             nameof(TableController.Get),

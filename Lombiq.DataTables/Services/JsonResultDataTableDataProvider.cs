@@ -2,6 +2,7 @@ using Lombiq.DataTables.Models;
 using Microsoft.Extensions.Localization;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -28,23 +29,23 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
     {
         var columnsDefinition = GetColumnsDefinitionInner(request.QueryId);
         var columns = columnsDefinition.Columns.ToList();
-        var order = request.Order.FirstOrDefault() ?? new DataTableOrder
+        var order = request.Order?.FirstOrDefault() ?? new DataTableOrder
         {
             Column = columnsDefinition.DefaultSortingColumnName,
             Direction = columnsDefinition.DefaultSortingDirection,
         };
 
         var metaData = await GetResultsAsync(request);
-        var results = metaData.Results.AsList();
+        var results = metaData.Results?.AsList() ?? [];
         if (results.Count == 0) return DataTableDataResponse.Empty();
-        var recordsFiltered = metaData.Count >= 0 && !metaData.IsFiltered ? metaData.Count : results.Count;
+        var recordsFiltered = metaData is { Count: >= 0, IsFiltered: false } ? metaData.Count : results.Count;
         var recordsTotal = results.Count;
 
         if (metaData.CountFiltered >= 0) recordsFiltered = metaData.CountFiltered;
 
         var json = results[0] is JsonObject
-            ? results.Cast<JsonObject>()
-            : results.Select(result => JObject.FromObject(result));
+            ? results.OfType<JsonObject>()
+            : results.SelectWhere(result => JObject.FromObject(result));
         if (!string.IsNullOrEmpty(order.Column)) json = OrderByColumn(json, order);
 
         if (request.Search?.IsRegex == true)
@@ -61,7 +62,10 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
 
         var rowList = rows.ToList();
 
-        var liquidColumns = columns.Where(column => column.IsLiquid).Select(column => column.Name).ToList();
+        var liquidColumns = columns
+            .Where(column => column.IsLiquid && !string.IsNullOrEmpty(column.Name))
+            .Select(column => column.Name!)
+            .ToList();
         if (liquidColumns.Count > 0) await RenderLiquidAsync(rowList, liquidColumns);
 
         return new DataTableDataResponse
@@ -83,7 +87,7 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
         var columnFilters = request.GetColumnSearches();
         var recordsFilteredResponse = recordsFiltered;
 
-        if (!meta.IsFiltered && (request.HasSearch || columnFilters?.Count > 0))
+        if (!meta.IsFiltered && (request.HasSearch || columnFilters.Count > 0))
         {
             (rows, recordsFilteredResponse) = Search(rows, columns, request.HasSearch, searchValue, columnFilters);
         }
@@ -101,10 +105,10 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
             IEnumerable<DataTableRow> rows,
             IEnumerable<DataTableColumnDefinition> columns,
             bool hasSearch,
-            string searchValue,
-            IReadOnlyCollection<DataTableColumn> columnFilters)
+            string? searchValue,
+            IReadOnlyCollection<DataTableColumn>? columnFilters)
     {
-        static string PrepareToken(JsonNode node) =>
+        static string? PrepareToken(JsonNode node) =>
             node switch
             {
                 JsonObject link when ExportLink.IsInstance(link) => ExportLink.GetText(link),
@@ -115,16 +119,20 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
 
         var filteredRows = rows;
 
+        columnFilters = columnFilters?
+            .Where(filter => !string.IsNullOrWhiteSpace(filter.Name) && !string.IsNullOrEmpty(filter.Search?.Value))
+            .ToList();
         if (columnFilters?.Count > 0)
         {
             filteredRows = filteredRows.Where(row =>
                 columnFilters.All(filter =>
-                    row.ValuesDictionary.TryGetValue(filter.Name, out var token) &&
-                    token?.ToString()?.Contains(filter.Search.Value, StringComparison.InvariantCulture) == true));
+                    row.ValuesDictionary.TryGetValue(filter.Name!, out var token) &&
+                    token?.ToString()?.Contains(filter.Search!.Value!, StringComparison.InvariantCulture) == true));
         }
 
-        if (hasSearch)
+        if (hasSearch && !string.IsNullOrEmpty(searchValue))
         {
+            columns = columns.Where(filter => !string.IsNullOrEmpty(filter.Name)).ToList();
             var words = searchValue
                 .Split()
                 .Where(word => !string.IsNullOrWhiteSpace(word))
@@ -133,7 +141,7 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
                 words.TrueForAll(word =>
                     columns.Any(filter =>
                         filter.Searchable &&
-                        row.GetValueAsJsonNode(filter.Name) is { } jsonNode &&
+                        row.GetValueAsJsonNode(filter.Name!) is { } jsonNode &&
                         PrepareToken(jsonNode)?.Contains(word, StringComparison.InvariantCultureIgnoreCase) == true)));
         }
 
@@ -151,14 +159,15 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
 
     private static IEnumerable<JsonObject> OrderByColumn(IEnumerable<JsonObject> json, DataTableOrder order)
     {
-        var orderColumnName = order.Column.Replace('_', '.');
+        if (string.IsNullOrEmpty(order.Column)) return json;
 
+        var orderColumnName = order.Column.Replace('_', '.');
         var intermediate = json.Select(item => OrderByColumnItem.Create(item, orderColumnName));
 
         return (order.IsAscending ? intermediate.Order() : intermediate.OrderDescending()).Select(item => item.Original);
     }
 
-    private sealed record OrderByColumnItem(JsonObject Original, IComparable OrderBy) : IComparable
+    private sealed record OrderByColumnItem(JsonObject Original, IComparable? OrderBy) : IComparable
     {
         public static OrderByColumnItem Create(JsonObject item, string jsonPathQuery)
         {
@@ -168,13 +177,14 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
             {
                 node = ExportLink.GetText(node.AsObject());
             }
-            else if (node.HasMatchingTypeProperty<ExportDate>())
+            else if (node.HasMatchingTypeProperty<ExportDate>() && node.ToObject<ExportDate>() is { } exportDate)
             {
-                node = (DateTime)node.ToObject<ExportDate>();
+                node = (DateTime)exportDate;
             }
-            else if (node.HasMatchingTypeProperty<DateTimeJsonConverter.DateTimeTicks>())
+            else if (node.HasMatchingTypeProperty<DateTimeJsonConverter.DateTimeTicks>() &&
+                node.ToObject<DateTimeJsonConverter.DateTimeTicks>() is { } dateTimeTicks)
             {
-                node = node.ToObject<DateTimeJsonConverter.DateTimeTicks>().ToDateTime();
+                node = dateTimeTicks.ToDateTime();
             }
 
             var orderBy = node switch
@@ -187,18 +197,18 @@ public abstract class JsonResultDataTableDataProvider : DataTableDataProviderBas
             return new(item, orderBy);
         }
 
-        public int CompareTo(object obj)
+        public int CompareTo(object? obj)
         {
             var thisOrderBy = OrderBy ?? string.Empty;
             var thatOrderBy = (obj as OrderByColumnItem)?.OrderBy ?? string.Empty;
 
             if (thisOrderBy.GetType() != thatOrderBy.GetType())
             {
-                if (thisOrderBy is decimal && decimal.TryParse(thatOrderBy.ToString(), out var thatDecimal))
+                if (thisOrderBy is decimal && decimal.TryParse(thatOrderBy.ToString(), CultureInfo.InvariantCulture, out var thatDecimal))
                 {
                     thatOrderBy = thatDecimal;
                 }
-                else if (thatOrderBy is decimal && decimal.TryParse(thisOrderBy.ToString(), out var thisDecimal))
+                else if (thatOrderBy is decimal && decimal.TryParse(thisOrderBy.ToString(), CultureInfo.InvariantCulture, out var thisDecimal))
                 {
                     thisOrderBy = thisDecimal;
                 }
