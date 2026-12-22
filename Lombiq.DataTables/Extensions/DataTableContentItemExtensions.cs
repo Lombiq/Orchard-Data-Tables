@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using System.Diagnostics.CodeAnalysis;
 
 namespace OrchardCore.ContentManagement;
 
@@ -28,6 +29,7 @@ public static class DataTableContentItemExtensions
                 bootstraptab = GetBootstrapTab(contentItemId, bootstrapTabType),
             });
 
+    [return: NotNullIfNotNull(nameof(bootstrapTabType))]
     private static string? GetBootstrapTab(string contentItemId, string? bootstrapTabType) =>
         bootstrapTabType == null
             ? null
