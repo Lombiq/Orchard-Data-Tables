@@ -47,7 +47,7 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
 
     public virtual Task<DataTableChildRowResponse> GetChildRowAsync(int contentItemId) => throw new NotSupportedException();
 
-    public virtual Task<DataTableColumnsDefinition> GetColumnsDefinitionAsync(string queryId) =>
+    public virtual Task<DataTableColumnsDefinition> GetColumnsDefinitionAsync(string? queryId) =>
         Task.FromResult(GetColumnsDefinitionInner(queryId));
 
     public string GetActionsColumn(string columnName = nameof(ContentItem.ContentItemId), bool fromJson = false)
@@ -56,7 +56,7 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
         var source = "'$0'";
         var call = "actions";
 
-        if (_hca?.HttpContext != null)
+        if (_hca.HttpContext != null)
         {
             var returnUrl = _linkGenerator.GetPathByAction(
                 _hca.HttpContext,
@@ -80,7 +80,7 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
     /// </summary>
     /// <param name="queryId">May be used to dynamically generate the result.</param>
     /// <returns>The default columns definition of this provider.</returns>
-    protected virtual DataTableColumnsDefinition GetColumnsDefinitionInner(string queryId) =>
+    protected virtual DataTableColumnsDefinition GetColumnsDefinitionInner(string? queryId) =>
         throw new NotSupportedException(
             $"You must override {nameof(GetColumnsDefinitionAsync)} or {nameof(GetColumnsDefinitionInner)}.");
 
@@ -89,7 +89,7 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
         IList<DataTableColumnDefinition> columns) =>
         json.Select((result, index) =>
             new DataTableRow(index, columns
-                .Select(column => new DataTableCell(column.Name, column.Regex, Token: result.SelectNode(column.Name)))
+                .Select(column => new DataTableCell(column.Name!, column.Regex, Token: result.SelectNode(column.Name!)))
                 .ToDictionary(cell => cell.Name, cell => cell.ApplyRegexToToken())));
 
     protected async Task RenderLiquidAsync(IEnumerable<DataTableRow> rowList, IList<string> liquidColumns)
@@ -115,9 +115,9 @@ public abstract class DataTableDataProviderBase : IDataTableDataProvider
         where T : class =>
         query.PaginateAsync(request.Start / request.Length, request.Length);
 
-    private sealed record DataTableCell(string Name, (string From, string To)? Regex, JsonNode Token)
+    private sealed record DataTableCell(string Name, (string From, string To)? Regex, JsonNode? Token)
     {
-        public JsonNode ApplyRegexToToken() =>
+        public JsonNode? ApplyRegexToToken() =>
             Regex is var (from, to) && Token?.ToString() is { } value
                 ? value.RegexReplace(from, to, RegexOptions.Singleline)
                 : Token;

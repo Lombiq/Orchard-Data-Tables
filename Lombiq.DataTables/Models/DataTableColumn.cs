@@ -5,10 +5,10 @@ namespace Lombiq.DataTables.Models;
 public class DataTableColumn
 {
     [JsonPropertyName("data")]
-    public string Data { get; set; }
+    public string? Data { get; set; }
 
     [JsonPropertyName("name")]
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     [JsonPropertyName("searchable")]
     public bool Searchable { get; set; }
@@ -17,5 +17,5 @@ public class DataTableColumn
     public bool Orderable { get; set; }
 
     [JsonPropertyName("search")]
-    public DataTableSearchParameters Search { get; set; }
+    public DataTableSearchParameters? Search { get; set; }
 }

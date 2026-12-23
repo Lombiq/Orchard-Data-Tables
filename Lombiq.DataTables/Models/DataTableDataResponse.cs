@@ -33,19 +33,19 @@ public class DataTableDataResponse
     /// Gets or sets the table contents of the current page.
     /// </summary>
     [JsonPropertyName("data")]
-    public IEnumerable<DataTableRow> Data { get; set; }
+    public IEnumerable<DataTableRow> Data { get; set; } = [];
 
     /// <summary>
     /// Gets or sets the user-facing error message in case something went wrong.
     /// </summary>
     [JsonPropertyName("error")]
-    public string Error { get; set; }
+    public string? Error { get; set; }
 
     /// <summary>
     /// Creates a new response with only the <see cref="Error"/> filed set.
     /// </summary>
     /// <param name="errorText">The text to display.</param>
-    public static DataTableDataResponse ErrorResult(string errorText) =>
+    public static DataTableDataResponse ErrorResult(string? errorText) =>
         new()
         {
             Error = errorText,
