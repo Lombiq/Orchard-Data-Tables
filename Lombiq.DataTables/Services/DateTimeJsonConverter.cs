@@ -33,7 +33,7 @@ public class DateTimeJsonConverter : JsonConverter<DateTime>
 
     public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options) =>
         JObject
-            .FromObject(new DateTimeTicks(value.Ticks, value.Kind))!
+            .FromObject(new DateTimeTicks(value.Ticks, value.Kind))
             .WriteTo(writer, options);
 
     public sealed record DateTimeTicks(long Ticks, DateTimeKind Kind)

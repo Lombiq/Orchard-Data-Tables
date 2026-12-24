@@ -343,7 +343,19 @@
                 });
             }
 
-            plugin.dataTableElement = $(plugin.element).dataTable(dataTablesOptions);
+            const $table = $(plugin.element);
+
+            // The legacy DOM layout can add the info description after DataTables has split the scrolling table.
+            $table.one('preInit.dt', () => {
+                const describedBy = $table.attr('aria-describedby');
+                const $scrollContainer = $table.parent('.dt-scroll-body').parent('.dt-scroll[role="table"]');
+                if (describedBy && $table.attr('role') === 'none' && $scrollContainer.length) {
+                    $scrollContainer.attr('aria-describedby', describedBy);
+                    $table.removeAttr('aria-describedby');
+                }
+            });
+
+            plugin.dataTableElement = $table.dataTable(dataTablesOptions);
             plugin.dataTableApi = plugin.dataTableElement.api();
 
             // Register toggle button click listeners if child rows are enabled.

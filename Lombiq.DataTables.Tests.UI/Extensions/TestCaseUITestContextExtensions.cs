@@ -1,5 +1,6 @@
 using Atata;
 using ClosedXML.Excel;
+using Lombiq.DataTables.Constants;
 using Lombiq.DataTables.Samples.Services;
 using Lombiq.Tests.UI.Extensions;
 using Lombiq.Tests.UI.Services;
@@ -113,6 +114,9 @@ public static class TestCaseUITestContextExtensions
     public static async Task TestDataTableProviderWithShapeAsync(this UITestContext context)
     {
         await context.GoToDataTableProviderWithShapeAsync();
+        context.Get(By.CssSelector(".dt-scroll[role='table']"))
+            .GetDomAttribute("aria-describedby")
+            .ShouldBe(ElementNames.DataTableElementName + "_info");
         await context.TestDataTableProviderAsync();
     }
 

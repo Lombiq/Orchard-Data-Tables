@@ -67,8 +67,8 @@ public class ActionsLiquidFilter : ILiquidFilter
 
         return input?.Type switch
         {
-            FluidValues.String => FromObjectAsync(new ActionsDescriptor { Id = input!.ToStringValue() }, title, returnUrl),
-            FluidValues.Object => input!.ToObjectValue() switch
+            FluidValues.String => FromObjectAsync(new ActionsDescriptor { Id = input.ToStringValue() }, title, returnUrl),
+            FluidValues.Object => input.ToObjectValue() switch
             {
                 ActionsDescriptor model => FromObjectAsync(model, title, returnUrl),
                 JsonNode jsonNode => FromObjectAsync(jsonNode.ToObject<ActionsDescriptor>(), title, returnUrl),

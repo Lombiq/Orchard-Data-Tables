@@ -7,6 +7,7 @@ using OrchardCore.ContentManagement.Handlers;
 using OrchardCore.ContentManagement.Records;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 using YesSql.Indexes;
@@ -83,6 +84,10 @@ public class DataTableIndexGeneratorContentHandler<TIndexGenerator, TIndex>
         }
     }
 
+    [SuppressMessage(
+        "Security",
+        "S2077:SQL queries should not be dynamically formatted",
+        Justification = "The query only interpolates identifiers from configuration and internal type metadata, not request data.")]
     private async Task RemoveInvalidAsync()
     {
         // Using very raw query because it's too complex for the parser.

@@ -129,7 +129,7 @@ public class ExcelDataTableExportService : IDataTableExportService
         else if (node.HasMatchingTypeProperty<ExportDate>())
         {
             var date = node.ToObject<ExportDate>();
-            cell.Value = (DateTime)date!;
+            cell.Value = (DateTime)date;
             cell.Style.DateFormat.Format = date?.ExcelFormat ?? dateFormat;
         }
         else if (node.HasMatchingTypeProperty<DateTimeJsonConverter.DateTimeTicks>())
