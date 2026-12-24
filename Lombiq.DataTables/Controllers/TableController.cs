@@ -24,7 +24,7 @@ public sealed class TableController : Controller
         var provider = _dataTableDataProviders.Single(provider => provider.Name == providerName);
         if (string.IsNullOrEmpty(queryId)) queryId = providerName;
 
-        var additionalDatatableOptions = JObject.FromObject(new { paging, viewAction })!.AsObject();
+        var additionalDatatableOptions = JObject.FromObject(new { paging, viewAction }).AsObject();
         var definition = new DataTableDefinitionViewModel(additionalDatatableOptions)
         {
             DataProvider = providerName,

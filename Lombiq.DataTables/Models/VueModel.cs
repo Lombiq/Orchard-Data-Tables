@@ -87,7 +87,9 @@ public class VueModel
     [JsonInclude]
     internal object HiddenInputSerialize
     {
-        get => (object)HiddenInput ?? HiddenInputs;
+        get =>
+            (object)HiddenInput ?? HiddenInputs;
+
         set
         {
             switch (value)

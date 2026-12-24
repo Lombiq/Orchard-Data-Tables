@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -51,6 +52,10 @@ public sealed class RowsController : Controller
     ///     </item>
     ///   </list>
     /// </remarks>
+    [SuppressMessage(
+        "Security",
+        "S4502:CSRF protections should not be disabled",
+        Justification = "This read-only GET action still checks the caller's authorization before retrieving rows.")]
     [IgnoreAntiforgeryToken]
     [HttpGet]
     public async Task<ActionResult<DataTableDataResponse>> Get([FromJsonQueryString(Name = "requestJson")] DataTableDataRequest request)
