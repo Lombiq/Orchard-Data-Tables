@@ -41,6 +41,8 @@ Here you can edit the `window.dataTableResources` object. It contains the follow
 - `options`: a regular DataTables [options](https://datatables.net/manual/options) object. For example use `window.dataTableResources.options.dom` to set the table layout for your theme.
 - `created`: a callback (`function (wrapperElementJQuery, plugin)`) that's executed after the plugin has been initialized. This is the ideal place for adding custom controls.
 
+For scrolling tables, the record-count description (`aria-describedby`) belongs to the scrolling container, which has the table role, rather than the inner table.
+
 ### With Events
 
 You can use all the regular DataTables [events](https://datatables.net/manual/events), but we've also implemented some custom ones. While DataTables events use the `.dt` namespace, these use the `.lombiqdt` namespace to avoid future conflict. They target the same DataTable element.
