@@ -355,6 +355,13 @@
                 }
             });
 
+            // DataTables rebuilds the sizing header on draws and resizes, copying labels but stripping button roles.
+            $table.on('draw.dt column-sizing.dt', () => {
+                $table.children('thead[role="none"]')
+                    .find('.dt-scroll-sizing .dt-column-order[aria-label]:not([role])')
+                    .removeAttr('aria-label');
+            });
+
             plugin.dataTableElement = $table.dataTable(dataTablesOptions);
             plugin.dataTableApi = plugin.dataTableElement.api();
 

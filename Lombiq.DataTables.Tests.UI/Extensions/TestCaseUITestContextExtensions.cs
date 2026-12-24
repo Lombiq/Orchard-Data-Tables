@@ -118,6 +118,19 @@ public static class TestCaseUITestContextExtensions
             .GetDomAttribute("aria-describedby")
             .ShouldBe(ElementNames.DataTableElementName + "_info");
         await context.TestDataTableProviderAsync();
+
+        AssertSizingControlsHaveNoLabels();
+        context.ExecuteScript(
+            "jQuery(arguments[0]).DataTable().columns.adjust();",
+            context.Get(By.Id(ElementNames.DataTableElementName)));
+        AssertSizingControlsHaveNoLabels();
+        context.Get(By.CssSelector(".dt-scroll-head .dt-column-order[role='button']"))
+            .GetDomAttribute("aria-label")
+            .ShouldNotBeNullOrWhiteSpace();
+
+        void AssertSizingControlsHaveNoLabels() =>
+            context.GetAllWhenOneExists(By.CssSelector(".dt-scroll-body .dt-scroll-sizing .dt-column-order").OfAnyVisibility())
+                .ShouldAllBe(control => control.GetDomAttribute("aria-label") == null);
     }
 
     public static async Task TestDataTableIndexBasedProviderAsync(this UITestContext context)
