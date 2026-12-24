@@ -42,6 +42,7 @@ Here you can edit the `window.dataTableResources` object. It contains the follow
 - `created`: a callback (`function (wrapperElementJQuery, plugin)`) that's executed after the plugin has been initialized. This is the ideal place for adding custom controls.
 
 For scrolling tables, the record-count description (`aria-describedby`) belongs to the scrolling container, which has the table role, rather than the inner table.
+Sorting controls keep their accessible labels in the visible header, not in the hidden copy used to size columns.
 
 ### With Events
 
